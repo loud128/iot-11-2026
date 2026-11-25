@@ -1,9 +1,16 @@
+
+"""Manage cars, parking spaces and parking fees."""
+
 from datetime import datetime, timedelta
 from enum import Enum
 from math import ceil
 
+SECONDS_IN_HOUR = 3600
+
 
 class Brand(Enum):
+    """Represent supported car brands."""
+
     BMW = "BMW"
     AUDI = "Audi"
     TOYOTA = "Toyota"
@@ -12,50 +19,58 @@ class Brand(Enum):
 
 
 class Car:
+    """Represent a car and its parking arrival time."""
+
     def __init__(self, brand: Brand, age: int, max_speed: int, horse_power: int,
                  number: str):
         if not isinstance(brand, Brand):
             raise ValueError("Марка повинна бути значенням Brand")
         if age < 0 or max_speed <= 0 or horse_power <= 0:
             raise ValueError("Некоректні характеристики автомобіля")
-        self.__brand = brand
-        self.__age = age
-        self.__max_speed = max_speed
-        self.__horse_power = horse_power
-        self.__number = number
-        self.__arrival_time = None
+        self._brand = brand
+        self._age = age
+        self._max_speed = max_speed
+        self._horse_power = horse_power
+        self._number = number
+        self._arrival_time = None
 
-    def get_brand(self):
-        return self.__brand
+    def get_brand(self) -> Brand:
+        """Return the car brand."""
+        return self._brand
 
-    def get_age(self):
-        return self.__age
+    def get_age(self) -> int:
+        """Return the car age."""
+        return self._age
 
-    def get_max_speed(self):
-        return self.__max_speed
+    def get_max_speed(self) -> int:
+        """Return the maximum speed."""
+        return self._max_speed
 
-    def get_horse_power(self):
-        return self.__horse_power
+    def get_horse_power(self) -> int:
+        """Return the engine horsepower."""
+        return self._horse_power
 
-    def get_number(self):
-        return self.__number
+    def get_number(self) -> str:
+        """Return the car registration number."""
+        return self._number
 
-    def get_arrival_time(self):
-        return self.__arrival_time
+    def get_arrival_time(self) -> datetime | None:
+        """Return the parking arrival time."""
+        return self._arrival_time
 
-    def set_arrival_time(self, arrival_time):
-        self.__arrival_time = arrival_time
+    def set_arrival_time(self, arrival_time: datetime | None) -> None:
+        """Set or reset the parking arrival time."""
+        self._arrival_time = arrival_time
 
     def __str__(self):
-        return (f"{self.__brand.value} | номер: {self.__number} | "
-                f"вік: {self.__age} р. | швидкість: {self.__max_speed} км/год | "
-                f"потужність: {self.__horse_power} к. с.")
-
-    def __del__(self):
-        pass
+        return (f"{self._brand.value} | номер: {self._number} | "
+                f"вік: {self._age} р. | швидкість: {self._max_speed} км/год | "
+                f"потужність: {self._horse_power} к. с.")
 
 
 class Parking:
+    """Manage parking spaces, parked cars and parking fees."""
+
     def __init__(self, max_places: int, price_per_hour: float):
         if max_places <= 0 or price_per_hour < 0:
             raise ValueError("Некоректна кількість місць або тариф")
@@ -63,21 +78,25 @@ class Parking:
         self.__price_per_hour = price_per_hour
         self.__cars = []
 
-    def get_max_places(self):
+    def get_max_places(self) -> int:
+        """Return the maximum number of parking spaces."""
         return self.__max_places
 
-    def get_price_per_hour(self):
+    def get_price_per_hour(self) -> float:
+        """Return the hourly parking rate."""
         return self.__price_per_hour
 
-    def get_free_places(self):
+    def get_free_places(self) -> int:
+        """Return the number of available parking spaces."""
         return self.__max_places - len(self.__cars)
 
-    def set_price_per_hour(self, price):
+    def set_price_per_hour(self, price: float) -> None:
+        """Set the hourly parking rate."""
         if price < 0:
             raise ValueError("Тариф не може бути від'ємним")
         self.__price_per_hour = price
 
-    def parkCar(self, car: Car, arrival_time=None):
+    def park_car(self, car: Car, arrival_time=None):
         if len(self.__cars) >= self.__max_places:
             print("Паркінг переповнений! Вільних місць немає.")
             return False
@@ -94,7 +113,8 @@ class Parking:
         print(f"Автомобіль {car.get_number()} припарковано.")
         return True
 
-    def duration(self, car: Car, current_time=None):
+    def duration(self, car: Car, current_time=None) -> float:
+        """Return the parking duration in hours."""
         if current_time is None:
             current_time = datetime.now()
         arrival_time = car.get_arrival_time()
@@ -103,11 +123,10 @@ class Parking:
         seconds = (current_time - arrival_time).total_seconds()
         if seconds < 0:
             raise ValueError("Час завершення передує часу прибуття")
-        return seconds / 3600
+        return seconds / SECONDS_IN_HOUR
 
     def calculate_price(self, car: Car, current_time=None):
         hours = self.duration(car, current_time)
-        # Будь-яка неповна година рахується як повна.
         return ceil(hours) * self.__price_per_hour
 
     def sort_by_duration(self, current_time=None):
@@ -126,7 +145,8 @@ class Parking:
             print(f"{car} | {self.duration(car, current_time):.2f} год | "
                   f"вартість: {self.calculate_price(car, current_time):.2f} грн")
 
-    def leaveParking(self, number: str, departure_time=None):
+    def leave_parking(self, number: str, departure_time=None) -> bool:
+        """Remove a parked car and display its parking fee."""
         if departure_time is None:
             departure_time = datetime.now()
         for car in self.__cars:
@@ -143,9 +163,6 @@ class Parking:
         print(f"Автомобіля {number} немає на паркінгу.")
         return False
 
-    def __del__(self):
-        pass
-
 
 def main():
     parking = Parking(max_places=3, price_per_hour=40)
@@ -156,20 +173,19 @@ def main():
     car3 = Car(Brand.AUDI, 7, 240, 210, "BC9012CC")
     car4 = Car(Brand.FORD, 2, 190, 125, "BC3456DD")
 
-    parking.parkCar(car1, now - timedelta(hours=2, minutes=20))
-    parking.parkCar(car2, now - timedelta(hours=1, minutes=10))
-    parking.parkCar(car3, now - timedelta(hours=3, minutes=5))
-    parking.parkCar(car4)  # Четверта машина не поміститься.
+    parking.park_car(car1, now - timedelta(hours=2, minutes=20))
+    parking.park_car(car2, now - timedelta(hours=1, minutes=10))
+    parking.park_car(car3, now - timedelta(hours=3, minutes=5))
+    parking.park_car(car4)
 
     print(f"Вільних місць: {parking.get_free_places()}")
     parking.show_cars(now)
 
     print("\nВиїзд автомобіля:")
-    parking.leaveParking("BC1234AA", now)
+    parking.leave_parking("BC1234AA", now)
     print(f"Вільних місць: {parking.get_free_places()}")
-
     print("\nПриїзд нового автомобіля:")
-    parking.parkCar(car4)
+    parking.park_car(car4)
     parking.show_cars()
 
 
